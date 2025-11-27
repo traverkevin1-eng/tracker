@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harmonic Pattern Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .header {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .header-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .btn {
+            padding: 8px 16px;
+            background: #1f1f1f;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: #e0e0e0;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: #2a2a2a;
+            border-color: #444;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .table-container {
+            background: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #2a2a2a;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #0a0a0a;
+            position: sticky;
+            top: 0;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #888;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #2a2a2a;
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #1f1f1f;
+        }
+
+        tbody tr.new-entry {
+            animation: highlight 1s ease-out;
+        }
+
+        @keyframes highlight {
+            0% { background: #1e3a8a; }
+            100% { background: transparent; }
+        }
+
+        td {
+            padding: 16px;
+            font-size: 14px;
+        }
+
+        .timeframe {
+            font-weight: 600;
+            color: #60a5fa;
+        }
+
+        .asset {
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .pattern {
+            color: #a78bfa;
+        }
+
+        .price {
+            color: #fbbf24;
+            font-family: 'Courier New', monospace;
+        }
+
+        .direction {
+            font-weight: 600;
+            font-size: 13px;
+            padding: 4px 12px;
+            border-radius: 4px;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .direction.bullish {
+            color: #22c55e;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .direction.bearish {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .status {
+            font-weight: 600;
+            font-size: 13px;
+            padding: 4px 12px;
+            border-radius: 4px;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status.pending {
+            color: #f97316;
+            background: rgba(249, 115, 22, 0.1);
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .status.confirmed {
+            color: #22c55e;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .divergence {
+            font-weight: 600;
+            font-size: 13px;
+            padding: 4px 12px;
+            border-radius: 4px;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .divergence.bullish {
+            color: #22c55e;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .divergence.bearish {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .time {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .count {
+            font-weight: 600;
+            color: #60a5fa;
+        }
+
+        .section-header {
+            margin: 40px 0 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .webhook-url {
+            margin-top: 20px;
+            padding: 16px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #888;
+        }
+
+        .webhook-url strong {
+            color: #60a5fa;
+            display: block;
+            margin-bottom: 8px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .header-info {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .section-header h2 {
+                font-size: 18px;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            th {
+                padding: 10px 6px;
+                font-size: 10px;
+            }
+
+            td {
+                padding: 10px 6px;
+                font-size: 11px;
+            }
+
+            .direction, .status, .divergence {
+                font-size: 9px;
+                padding: 3px 6px;
+            }
+
+            .time {
+                font-size: 10px;
+            }
+
+            .price {
+                font-size: 10px;
+            }
+
+            .pattern {
+                font-size: 10px;
+            }
+
+            .btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+            .webhook-url {
+                font-size: 11px;
+                overflow-wrap: break-word;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Harmonic Pattern Tracker</h1>
+        <div class="header-info">
+            <div class="status">
+                <div class="status-dot"></div>
+                <span>Live | <span class="count" id="notification-count">0</span> notifications</span>
+            </div>
+            <button class="btn" id="sound-toggle" onclick="toggleSound()">
+                <span id="sound-icon">🔇</span> Sound Off
+            </button>
+            <button class="btn" onclick="clearNotifications()">Clear All</button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Timeframe</th>
+                    <th>Asset</th>
+                    <th>Pattern</th>
+                    <th>Direction</th>
+                    <th>Status</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody id="notifications-body">
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📊</div>
+                            <div>Waiting for harmonic pattern notifications...</div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section-header">
+        <h2>Divergences</h2>
+        <div class="header-info">
+            <div class="status">
+                <span class="count" id="divergence-count">0</span> divergences</span>
+            </div>
+            <button class="btn" onclick="clearDivergences()">Clear All</button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Asset</th>
+                    <th>Divergence</th>
+                    <th>Timeframe</th>
+                </tr>
+            </thead>
+            <tbody id="divergences-body">
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📈</div>
+                            <div>Waiting for divergence notifications...</div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="webhook-url">
+        <strong>Webhook Endpoints:</strong>
+        Harmonics: http://YOUR_VPS_IP:3456/webhook/harmonic<br>
+        Divergences: http://YOUR_VPS_IP:3456/webhook/divergence
+    </div>
+
+    <script>
+        let lastNotificationId = 0;
+        let lastDivergenceId = 0;
+        let soundEnabled = false;
+        let synth = window.speechSynthesis;
+
+        // Toggle sound alerts
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            const icon = document.getElementById('sound-icon');
+            
+            if (soundEnabled) {
+                btn.innerHTML = '<span id="sound-icon">🔊</span> Sound On';
+                icon.textContent = '🔊';
+                // Test announcement
+                speak("Sound alerts enabled");
+            } else {
+                btn.innerHTML = '<span id="sound-icon">🔇</span> Sound Off';
+                icon.textContent = '🔇';
+            }
+        }
+
+        // Text-to-speech function
+        function speak(text) {
+            if (!soundEnabled) return;
+            
+            // Cancel any ongoing speech
+            synth.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.1; // Slightly faster
+            utterance.pitch = 1;
+            utterance.volume = 1;
+            synth.speak(utterance);
+        }
+
+        // Announce harmonic pattern
+        function announceHarmonic(notification) {
+            const direction = notification.direction.toLowerCase();
+            const pattern = notification.pattern;
+            const asset = notification.asset.replace('USD', ' U S D');
+            const timeframe = notification.timeframe.replace('M', ' minute').replace('H', ' hour');
+            const status = notification.status.toLowerCase();
+            
+            let message = `${direction} ${pattern} on ${asset}, ${timeframe}, ${status}`;
+            speak(message);
+        }
+
+        // Load and render notifications
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/api/notifications');
+                const notifications = await response.json();
+                renderNotifications(notifications);
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+            }
+        }
+
+        // Load and render divergences
+        async function loadDivergences() {
+            try {
+                const response = await fetch('/api/divergences');
+                const divergences = await response.json();
+                renderDivergences(divergences);
+            } catch (error) {
+                console.error('Error loading divergences:', error);
+            }
+        }
+
+        function renderNotifications(notifications) {
+            const tbody = document.getElementById('notifications-body');
+            
+            if (notifications.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📊</div>
+                                <div>Waiting for harmonic pattern notifications...</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = '';
+                notifications.forEach(notification => {
+                    addNotificationToTable(notification, false);
+                });
+            }
+
+            updateCount(notifications.length);
+        }
+
+        function addNotificationToTable(notification, isNew = false) {
+            const tbody = document.getElementById('notifications-body');
+            
+            // Remove empty state if present
+            const emptyState = tbody.querySelector('.empty-state');
+            if (emptyState) {
+                tbody.innerHTML = '';
+            }
+
+            const row = document.createElement('tr');
+            if (isNew) {
+                row.classList.add('new-entry');
+            }
+
+            const time = new Date(notification.timestamp);
+            const timeStr = time.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: false 
+            });
+            const dateStr = time.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric' 
+            });
+
+            const direction = notification.direction || 'N/A';
+            const directionClass = direction.toLowerCase() === 'bullish' ? 'bullish' : 
+                                   direction.toLowerCase() === 'bearish' ? 'bearish' : '';
+
+            const status = notification.status || 'N/A';
+            const statusClass = status.toLowerCase() === 'pending' ? 'pending' : 
+                                status.toLowerCase() === 'confirmed' ? 'confirmed' : '';
+
+            row.innerHTML = `
+                <td class="time">${dateStr} ${timeStr}</td>
+                <td class="timeframe">${notification.timeframe}</td>
+                <td class="asset">${notification.asset}</td>
+                <td class="pattern">${notification.pattern}</td>
+                <td><span class="direction ${directionClass}">${direction}</span></td>
+                <td><span class="status ${statusClass}">${status}</span></td>
+                <td class="price">${notification.price}</td>
+            `;
+
+            tbody.insertBefore(row, tbody.firstChild);
+        }
+
+        function renderDivergences(divergences) {
+            const tbody = document.getElementById('divergences-body');
+            
+            if (divergences.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📈</div>
+                                <div>Waiting for divergence notifications...</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = '';
+                divergences.forEach(divergence => {
+                    addDivergenceToTable(divergence, false);
+                });
+            }
+
+            updateDivergenceCount(divergences.length);
+        }
+
+        function addDivergenceToTable(divergence, isNew = false) {
+            const tbody = document.getElementById('divergences-body');
+            
+            // Remove empty state if present
+            const emptyState = tbody.querySelector('.empty-state');
+            if (emptyState) {
+                tbody.innerHTML = '';
+            }
+
+            const row = document.createElement('tr');
+            if (isNew) {
+                row.classList.add('new-entry');
+            }
+
+            const time = new Date(divergence.timestamp);
+            const timeStr = time.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: false 
+            });
+            const dateStr = time.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric' 
+            });
+
+            const divType = divergence.divergence || 'N/A';
+            const divClass = divType.toLowerCase() === 'bullish' ? 'bullish' : 
+                             divType.toLowerCase() === 'bearish' ? 'bearish' : '';
+
+            row.innerHTML = `
+                <td class="time">${dateStr} ${timeStr}</td>
+                <td class="asset">${divergence.asset}</td>
+                <td><span class="divergence ${divClass}">${divType}</span></td>
+                <td class="timeframe">${divergence.timeframe}</td>
+            `;
+
+            tbody.insertBefore(row, tbody.firstChild);
+        }
+
+        function updateCount(count) {
+            document.getElementById('notification-count').textContent = count;
+        }
+
+        function updateDivergenceCount(count) {
+            document.getElementById('divergence-count').textContent = count;
+        }
+
+        async function clearNotifications() {
+            if (confirm('Are you sure you want to clear all notifications?')) {
+                try {
+                    await fetch('/api/clear-notifications', { method: 'POST' });
+                    loadNotifications();
+                } catch (error) {
+                    console.error('Error clearing notifications:', error);
+                }
+            }
+        }
+
+        async function clearDivergences() {
+            if (confirm('Are you sure you want to clear all divergences?')) {
+                try {
+                    await fetch('/api/clear-divergences', { method: 'POST' });
+                    loadDivergences();
+                } catch (error) {
+                    console.error('Error clearing divergences:', error);
+                }
+            }
+        }
+
+        // Auto-refresh every 2 seconds
+        let previousNotificationCount = 0;
+        let previousDivergenceCount = 0;
+        
+        async function checkForUpdates() {
+            try {
+                const [notificationsResponse, divergencesResponse] = await Promise.all([
+                    fetch('/api/notifications'),
+                    fetch('/api/divergences')
+                ]);
+                
+                const notifications = await notificationsResponse.json();
+                const divergences = await divergencesResponse.json();
+                
+                // Check for new notifications
+                if (notifications.length > previousNotificationCount && previousNotificationCount > 0) {
+                    // New notification detected - get the latest one
+                    const newNotification = notifications[0];
+                    announceHarmonic(newNotification);
+                }
+                
+                previousNotificationCount = notifications.length;
+                previousDivergenceCount = divergences.length;
+                
+                renderNotifications(notifications);
+                renderDivergences(divergences);
+            } catch (error) {
+                console.error('Error checking for updates:', error);
+            }
+        }
+
+        setInterval(checkForUpdates, 2000);
+
+        // Initial load
+        loadNotifications();
+        loadDivergences();
+    </script>
+</body>
+</html>

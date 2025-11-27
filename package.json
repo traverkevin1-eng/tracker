@@ -1,0 +1,14 @@
+{
+  "name": "harmonic-tracker-web",
+  "version": "1.0.0",
+  "description": "Web-based harmonic pattern tracker",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "author": "",
+  "license": "MIT"
+}
